@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Recommendation</title>
+
+  <!-- Google font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-image: url("https://m.media-amazon.com/images/I/A1hBTf09UkL.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 450px;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.13);
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      text-align: center;
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: white;
+      text-shadow: 0px 0px 8px black;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      margin-bottom: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+      border-radius: 10px;
+      border: none;
+      background: black;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #444;
+    }
+
+    .results {
+      margin-top: 20px;
+      color: white;
+      font-size: 18px;
+      text-shadow: 0px 0px 5px black;
+      font-weight: 400;
+    }
+
+    ul {
+      list-style: none;
+      padding-top: 10px;
+    }
+
+    li {
+      background: rgba(255,255,255,0.15);
+      margin: 6px 0;
+      padding: 10px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1 class="title">Movie Recommendation</h1>
+
+    <input id="genreInput" placeholder="Enter a genre (Action, Comedy, Drama...)" />
+
+    <button onclick="getRecommendations()">Recommend</button>
+
+    <div class="results">
+      <ul id="resultsList"></ul>
+    </div>
+  </div>
+
+  <script>
+    async function getRecommendations() {
+      const genre = document.getElementById("genreInput").value;
+
+      const response = await fetch("http://127.0.0.1:5000/recommend", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ genre }),
+      });
+
+      const data = await response.json();
+
+      const resultsList = document.getElementById("resultsList");
+      resultsList.innerHTML = "";
+
+      if (data.recommendations && data.recommendations.length > 0) {
+        data.recommendations.forEach((m) => {
+          const li = document.createElement("li");
+          li.textContent = m;
+          resultsList.appendChild(li);
+        });
+      } else {
+        resultsList.innerHTML = "<li>No results found</li>";
+      }
+    }
+  </script>
+</body>
+</html>
